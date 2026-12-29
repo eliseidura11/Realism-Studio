@@ -1,0 +1,17 @@
+# Virtual environment & Python bytecode
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Private credentials, API keys, tokens & user-generated media
+storage/
+*.token.json
+*oauth*.json
+.env
+.env.*
+
+# macOS & editor files
+.DS_Store
+.idea/
+.vscode/

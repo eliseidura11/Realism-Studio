@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="ro" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Realism Studio • Foto & Video 4K</title>
+  <link rel="stylesheet" href="/static/styles.css?v=3" />
+</head>
+<body>
+
+  <!-- BARA DE NAVIGAȚIE TRANSLUCIDĂ APPLE -->
+  <header class="apple-nav">
+    <div class="nav-left">
+      <div class="app-icon" aria-hidden="true">
+        <span>4K</span>
+      </div>
+      <div class="app-identity">
+        <h1>Realism Studio</h1>
+        <p>Fotografie & Cinema Ultra-Realist</p>
+      </div>
+    </div>
+
+    <!-- Control rapid de dimensiune panouri (Apple Window Split Presets) -->
+    <div class="nav-center" id="layoutToolbar" aria-label="Aranjare dimensiune panouri">
+      <span class="toolbar-caption">Aranjare ecran:</span>
+      <div class="apple-segmented compact" id="layoutSegmented">
+        <button type="button" class="seg-item" data-layout="wide-left" title="Panoul de setări mai mare (60% / 40%)">
+          ◧ Setări mari
+        </button>
+        <button type="button" class="seg-item active" data-layout="balanced" title="Echilibrat (44% / 56%)">
+          ◫ Echilibrat
+        </button>
+        <button type="button" class="seg-item" data-layout="wide-right" title="Previzualizarea 4K mai mare (32% / 68%)">
+          ◨ Ecran mare
+        </button>
+        <button type="button" class="seg-item" data-layout="cinema" title="Ascunde setările și arată doar Previzualizarea & Galeria (100%)">
+          ▭ Doar Ecranul
+        </button>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <!-- Stare Cont Google Colab -->
+      <div id="cloudPill" class="cloud-pill disconnected">
+        <span class="pill-dot"></span>
+        <div class="pill-copy">
+          <strong id="cloudTitle">Neconectat la Google</strong>
+          <span id="cloudSub">Conectează pentru GPU gratuit</span>
+        </div>
+      </div>
+
+      <button type="button" id="btnConnectTop" class="apple-btn apple-btn-blue apple-btn-sm">
+        Conectează Google
+      </button>
+
+      <button type="button" id="btnStopGpuTop" class="apple-btn apple-btn-danger apple-btn-sm hidden">
+        Oprește GPU
+      </button>
+
+      <button type="button" id="btnThemeToggle" class="apple-icon-btn" title="Comută modul Luminos / Întunecat">
+        🌙
+      </button>
+
+      <button type="button" id="btnGuideToggle" class="apple-icon-btn" title="Cum funcționează?">
+        ?
+      </button>
+
+      <button type="button" id="btnOpenSettings" class="apple-btn apple-btn-tinted apple-btn-sm">
+        Setări
+      </button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+
+    <!-- CARD GHID SIMPLU ÎN 3 PAȘI -->
+    <section id="welcomeCard" class="apple-banner">
+      <div class="banner-top">
+        <div>
+          <span class="apple-kicker">GHID RAPID</span>
+          <h2>Totul explicat simplu, în 3 pași</h2>
+        </div>
+        <button type="button" id="btnCloseWelcome" class="apple-close-circle" title="Închide ghidul">✕</button>
+      </div>
+
+      <div class="banner-grid">
+        <div class="banner-step">
+          <div class="step-num">1</div>
+          <div>
+            <h3>Conectează contul Google</h3>
+            <p>Folosește placa video din cloud inclusă în abonamentul tău Gemini. Mac-ul tău rămâne rece și rapid.</p>
+            <div class="banner-actions">
+              <button type="button" id="btnConnectBanner" class="apple-btn apple-btn-blue apple-btn-sm">
+                Conectează contul Google
+              </button>
+              <button type="button" id="btnTestBanner" class="apple-btn apple-btn-tinted apple-btn-sm">
+                Test rapid 5 sec
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="banner-step">
+          <div class="step-num">2</div>
+          <div>
+            <h3>Alege ce vrei să creezi</h3>
+            <p>Selectezi <strong>Fotografie</strong>, <strong>Video</strong> sau <strong>Claritate 4K</strong>, alegi un stil vizual și apeși Creează.</p>
+          </div>
+        </div>
+
+        <div class="banner-step">
+          <div class="step-num">3</div>
+          <div>
+            <h3>Zero consum în gol</h3>
+            <p>Fiecare creare costă ~1–3 cenți din unitățile deja incluse în plan, iar placa video din cloud se oprește automat la final.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SELECTOR MOD PRINCIPAL (APPLE SEGMENTED BAR MARE) -->
+    <div class="top-mode-bar">
+      <div class="apple-segmented large" id="mainModeSegmented" role="tablist">
+        <button type="button" class="seg-item active" data-panel="panelPhoto">
+          <span class="seg-emoji">📸</span>
+          <span class="seg-texts">
+            <strong>Fotografie 4K</strong>
+            <small>Oameni, produse, spații reale</small>
+          </span>
+        </button>
+
+        <button type="button" class="seg-item" data-panel="panelVideo">
+          <span class="seg-emoji">🎬</span>
+          <span class="seg-texts">
+            <strong>Video Cinematic</strong>
+            <small>Din poză sau din text la 60fps</small>
+          </span>
+        </button>
+
+        <button type="button" class="seg-item" data-panel="panelUpscale">
+          <span class="seg-emoji">✨</span>
+          <span class="seg-texts">
+            <strong>Claritate 4K</strong>
+            <small>Îmbunătățește poze sau filmări</small>
+          </span>
+        </button>
+      </div>
+
+      <!-- Buton care apare când ești în modul "Doar Ecranul" -->
+      <button type="button" id="btnRestoreSidebar" class="apple-btn apple-btn-blue apple-btn-sm hidden">
+        ◫ Arată panoul de creare
+      </button>
+    </div>
+
+    <!-- SPLIT-VIEW REDIMENSIONABIL (TRAGE SEPARATORUL STÂNGA / DREAPTA) -->
+    <main id="splitWorkspace" class="split-workspace">
+
+      <!-- =====================================================
+           PARTEA STÂNGĂ: CONTROALELE DE CREARE (CONTAINER QUERY)
+           ===================================================== -->
+      <section id="paneLeft" class="pane-left">
+
+        <!-- 1. FORMULAR FOTOGRAFIE 4K -->
+        <form id="panelPhoto" class="mode-panel active">
+
+          <div class="apple-card">
+            <div class="card-heading">
+              <span class="step-pill">Pasul 1</span>
+              <div>
+                <h3>Ce vrei să apară în fotografie?</h3>
+                <p>Apasă pe un exemplu gata pregătit sau descrie ideea ta.</p>
+              </div>
+            </div>
+
+            <div class="template-chips">
+              <button type="button" class="apple-chip" data-photo-ex="portrait">👤 Portret realist</button>
+              <button type="button" class="apple-chip" data-photo-ex="product">🧴 Produs comercial</button>
+              <button type="button" class="apple-chip" data-photo-ex="interior">🏡 Design interior</button>
+              <button type="button" class="apple-chip" data-photo-ex="cafe">☕ Cafenea caldă</button>
+              <button type="button" class="apple-chip" data-photo-ex="street">🌆 Scenă de film</button>
+            </div>
+
+            <textarea
+              id="photoPrompt"
+              rows="3"
+              placeholder="Descrie scena dorită (ex: Close-up portrait of a 34-year-old architect near a bright window, natural daylight, relaxed smile)..."
+            ></textarea>
+          </div>
+
+          <div class="apple-card">
+            <div class="card-heading">
+              <span class="step-pill">Pasul 2</span>
+              <div>
+                <h3>Stilul fotografiei</h3>
+                <p>Reglează automat lentila foto, claritatea și textura naturală.</p>
+              </div>
+            </div>
+
+            <div id="photoStyleGrid" class="style-cards-grid"></div>
+            <input type="hidden" id="photoCameraVal" value="canon_portrait_85mm" />
+          </div>
+
+          <div class="apple-card">
+            <div class="card-heading">
+              <span class="step-pill">Pasul 3</span>
+              <div>
+                <h3>Lumina și Forma imaginii</h3>
+                <p>Alege atmosfera și unde vei folosi fotografia.</p>
+              </div>
+            </div>
+
+            <div class="field-label">Lumina din cadru</div>
+            <div id="photoLightGrid" class="light-grid"></div>
+            <input type="hidden" id="photoLightVal" value="natural_daylight_5400k" />
+
+            <div class="field-label mt-16">Formatul imaginii</div>
+            <div id="photoAspectGrid" class="aspect-grid">
+              <button type="button" class="aspect-tile active" data-aspect="16:9">
+                <span class="ratio-frame r-16-9"></span>
+                <strong>16:9</strong>
+                <small>Orizontal</small>
+              </button>
+              <button type="button" class="aspect-tile" data-aspect="9:16">
+                <span class="ratio-frame r-9-16"></span>
+                <strong>9:16</strong>
+                <small>Reels / TikTok</small>
+              </button>
+              <button type="button" class="aspect-tile" data-aspect="4:5">
+                <span class="ratio-frame r-4-5"></span>
+                <strong>4:5</strong>
+                <small>Instagram</small>
+              </button>
+              <button type="button" class="aspect-tile" data-aspect="3:2">
+                <span class="ratio-frame r-3-2"></span>
+                <strong>3:2</strong>
+                <small>Aparat Foto</small>
+              </button>
+              <button type="button" class="aspect-tile" data-aspect="1:1">
+                <span class="ratio-frame r-1-1"></span>
+                <strong>1:1</strong>
+                <small>Pătrat</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="apple-card">
+            <div class="card-heading">
+              <span class="step-pill">Pasul 4</span>
+              <div>
+                <h3>Motorul de generare</h3>
+                <p>Primele două opțiuni folosesc gratuit creditul din planul tău Gemini.</p>
+              </div>
+            </div>
+
+            <div class="engine-list" id="photoEngineList">
+              <label class="engine-row active">
+                <input type="radio" name="photoEngineRadio" value="colab_flux" checked />
+                <div class="engine-info">
+                  <div class="engine-top">
+                    <strong>FLUX Realism 4K</strong>
+                    <span class="apple-tag green">Inclus în planul Gemini</span>
+                  </div>
+                  <p>Recomandat pentru realism general, lumină naturală și detalii fine.</p>
+                </div>
+              </label>
+
+              <label class="engine-row">
+                <input type="radio" name="photoEngineRadio" value="colab_realvis" />
+                <div class="engine-info">
+                  <div class="engine-top">
+                    <strong>RealVis DSLR 4K</strong>
+                    <span class="apple-tag green">Inclus în planul Gemini</span>
+                  </div>
+                  <p>Excelent pentru portrete umane și atunci când încarci o poză model.</p>
+                </div>
+              </label>
+
+              <label class="engine-row">
+                <input type="radio" name="photoEngineRadio" value="gemini_imagen" />
+                <div class="engine-info">
+                  <div class="engine-top">
+                    <strong>Gemini Imagen 3 + 4K</strong>
+                    <span class="apple-tag blue">Cheie API opțională</span>
+                  </div>
+                  <p>Rapid în cloud și înțelege direct și descrierile scrise în limba română.</p>
+                </div>
+              </label>
+
+              <label class="engine-row">
+                <input type="radio" name="photoEngineRadio" value="openai_gpt_image" />
+                <div class="engine-info">
+                  <div class="engine-top">
+                    <strong>OpenAI GPT-Image + 4K</strong>
+                    <span class="apple-tag blue">Cheie API opțională</span>
+                  </div>
+                  <p>Foarte precis pentru produse comerciale și păstrarea unei poze de referință.</p>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Opțiuni suplimentare cu switch-uri iOS -->
+          <details class="apple-disclosure">
+            <summary>
+              <span>Poză de referință & Setări de calitate</span>
+              <span class="disclosure-status">4K Natural Activ ✓</span>
+            </summary>
+
+            <div class="disclosure-content">
+              <div class="apple-dropzone" id="photoDropZone">
+                <input type="file" id="photoRefFile" accept="image/*" class="sr-only" />
+                <input type="hidden" id="photoAnchorGallery" value="" />
+                <div id="photoRefEmpty" class="drop-empty">
+                  <span class="drop-emoji">🖼️</span>
+                  <div>
+                    <strong>Adaugă o poză de referință (opțional)</strong>
+                    <p>Rezultatul va păstra o compoziție și o lumină apropiată de poza încărcată.</p>
+                  </div>
+                </div>
+                <div id="photoRefPreviewBox" class="drop-preview hidden">
+                  <img id="photoRefThumb" src="" alt="Referință" />
+                  <div>
+                    <strong id="photoRefName">Imagine selectată</strong>
+                    <button type="button" id="btnRemovePhotoRef" class="link-danger">Elimină referința</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ios-settings-group">
+                <div class="ios-row">
+                  <div class="ios-row-copy">
+                    <strong>Textură 100% Naturală (Fără aspect AI)</strong>
+                    <p>Elimină pielea netezită artificial și culorile exagerate.</p>
+                  </div>
+                  <label class="ios-switch">
+                    <input type="checkbox" id="photoAntiCgi" checked />
+                    <span class="ios-slider"></span>
+                  </label>
+                </div>
+
+                <div class="ios-row">
+                  <div class="ios-row-copy">
+                    <strong>Rezoluție Ultra-HD 4K</strong>
+                    <p>Mărește claritatea imaginii la 3840 pixeli.</p>
+                  </div>
+                  <label class="ios-switch">
+                    <input type="checkbox" id="photoUpscale4k" checked />
+                    <span class="ios-slider"></span>
+                  </label>
+                </div>
+
+                <div class="ios-row">
+                  <div class="ios-row-copy">
+                    <strong>Ochi și trăsături faciale clare</strong>
+                    <p>Corectează fețele păstrând porii naturali ai pielii.</p>
+                  </div>
+                  <label class="ios-switch">
+                    <input type="checkbox" id="photoFaceRestore" checked />
+                    <span class="ios-slider"></span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="prompt-readout">
+                <span class="field-label">Comanda foto profesională generată automat:</span>
+                <pre id="photoPromptPreview">Scrie o idee la Pasul 1...</pre>
+              </div>
+            </div>
+          </details>
+
+          <div class="action-footer">
+            <button type="submit" class="apple-btn apple-btn-blue apple-btn-lg">
+              Creează Fotografia 4K
+            </button>
+            <span class="footer-caption">Durează ~1–2 minute în Google Cloud • Oprire automată la final</span>
+          </div>
+        </form>
+
+        <!-- 2. FORMULAR VIDEO CINEMATIC -->
+        <form id="panelVideo" class="mode-panel">
+
+          <div class="apple-tip">
+            <span>💡</span>
+            <p><strong>Recomandare:</strong> Cele mai realiste clipuri video ies atunci când pornești de la o <strong>Fotografie 4K</strong> deja creată. Alegi poza la Pasul 1 și îi dai mișcare!</p>
+          </div>
+
+          <div class="apple-card">
+            <div class="card-heading">
+              <span class="step-pill">Pasul 1</span>
+              <div>
+                <h3>Punctul de plecare</h3>
+                <p>Animează o fotografie existentă sau creează de la zero din text.</p>
+              </div>
+            </div>
+
+            <div class="apple-segmented full" id="videoSourceSeg">
+              <button type="button" id="btnVidModeImg" class="seg-item active">🖼️ Din Fotografie (Recomandat)</button>
+              <button type="button" id="btnVidModeTxt" class="seg-item">✍️ Direct din Text</button>
+            </div>
+
+            <div id="videoStartSection" class="mt-12">
+              <div class="apple-dropzone" id="videoDropZone">
+                <input type="file" id="videoStartFile" accept="image/*" class="sr-only" />
+                <input type="hidden" id="videoStartGallery" value="" />
+                <div id="videoStartEmpty" class="drop-empty">
+                  <span class="drop-emoji">📸</span>
+                  <div>
+                    <strong>Alege o fotografie din Mac</strong>
+                    <p>Sau selectează mai jos una dintre fotografiile tale din Galerie.</p>
+                  </div>
+                </div>
+                <div id="videoStartPreviewBox" class="drop-preview hidden">
+                  <img id="videoStartThumb" src="" alt="Cadru de start" />
+                  <div>
+                    <strong id="videoStartName">Cadru de start selectat</strong>
+                    <button type="button" id="btnRemoveVideoStart" class="link-danger">Elimină poza</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="recentPhotosStripWrap" class="recent-photos-wrap hidden">
+                <span class="field-label">Fotografiile tale recente (click pentru selectare):</span>
+                <div id="recentPhotosStrip" class="recent-strip"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="apple-card">
+            <div class="card-heading">
+              <span class="step-pill">Pasul 2</span>
+              <div>
+                <h3>Ce mișcare se întâmplă în video?</h3>
+                <p>Descrie acțiunea sau alege o idee rapidă.</p>
+              </div>
+            </div>
+
+            <div class="template-chips">
+              <button type="button" class="apple-chip" data-video-ex="portrait_move">🙂 Privire & adiere ușoară</button>
+              <button type="button" class="apple-chip" data-video-ex="product_shine">✨ Apropiere de produs</button>
+              <button type="button" class="apple-chip" data-video-ex="room_tour">🏠 Plimbare prin cameră</button>
+            </div>
+
+            <textarea
+              id="videoPrompt"
+              rows="3"
+              placeholder="Ex: Subtle natural head turn toward camera, gentle breeze moving hair, soft natural daylight..."
+            ></textarea>
+          </div>
+
+          <div class="apple-card">
+            <div class="card-heading">
+              <span class="step-pill">Pasul 3</span>
+              <div>
+                <h3>Mișcarea camerei & Formatul</h3>
+              </div>
+            </div>
+
+            <div id="videoMotionGrid" class="style-cards-grid"></div>
+            <input type="hidden" id="videoMotionVal" value="gentle_dolly_in" />
+            <input type="hidden" id="videoCameraVal" value="arri_cinema_35mm" />
+            <input type="hidden" id="videoLightVal" value="natural_daylight_5400k" />
+
+            <div class="field-label mt-16">Format video</div>
+            <div id="videoAspectGrid" class="aspect-grid two-cols">
+              <button type="button" class="aspect-tile active" data-aspect="16:9">
+                <span class="ratio-frame r-16-9"></span>
+                <strong>Orizontal 16:9</strong>
+                <small>YouTube / Film / TV</small>
+              </button>
+              <button type="button" class="aspect-tile" data-aspect="9:16">
+                <span class="ratio-frame r-9-16"></span>
+                <strong>Vertical 9:16</strong>
+                <small>Reels / TikTok / Shorts</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="apple-card">
+            <div class="card-heading">
+              <span class="step-pill">Pasul 4</span>
+              <div>
+                <h3>Motorul Video & Fluiditatea 60fps</h3>
+              </div>
+            </div>
+
+            <div class="engine-list" id="videoEngineList">
+              <label class="engine-row active">
+                <input type="radio" name="videoEngineRadio" value="colab_ltx" checked />
+                <div class="engine-info">
+                  <div class="engine-top">
+                    <strong>LTX Cinema Video</strong>
+                    <span class="apple-tag green">Inclus în planul Gemini</span>
+                  </div>
+                  <p>Excelent atât pentru animarea unei fotografii, cât și din text.</p>
+                </div>
+              </label>
+
+              <label class="engine-row">
+                <input type="radio" name="videoEngineRadio" value="colab_wan" />
+                <div class="engine-info">
+                  <div class="engine-top">
+                    <strong>Wan 2.1 Video</strong>
+                    <span class="apple-tag green">Inclus în planul Gemini</span>
+                  </div>
+                  <p>Recomandat când creezi o scenă de la zero doar din text.</p>
+                </div>
+              </label>
+
+              <label class="engine-row">
+                <input type="radio" name="videoEngineRadio" value="gemini_veo" />
+                <div class="engine-info">
+                  <div class="engine-top">
+                    <strong>Google Veo 2 + Colab 4K60</strong>
+                    <span class="apple-tag blue">Cheie API opțională</span>
+                  </div>
+                  <p>Generare cu Veo 2 urmată de conversie 4K 60fps.</p>
+                </div>
+              </label>
+            </div>
+
+            <div class="ios-settings-group mt-14">
+              <div class="ios-row">
+                <div class="ios-row-copy">
+                  <strong>Masterizare 4K la 60 cadre pe secundă</strong>
+                  <p>Face mișcarea ultra-fluidă și clară (3840×2160 @ 60fps).</p>
+                </div>
+                <label class="ios-switch">
+                  <input type="checkbox" id="videoMaster4k60" checked />
+                  <span class="ios-slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="action-footer">
+            <button type="submit" class="apple-btn apple-btn-blue apple-btn-lg">
+              Creează Clipul Video 4K 60fps
+            </button>
+            <span class="footer-caption">Durează ~2–4 minute în Google Cloud • Oprire automată la final</span>
+          </div>
+        </form>
+
+        <!-- 3. FORMULAR CLARITATE 4K (RESTAURARE & UPSCALE) -->
+        <form id="panelUpscale" class="mode-panel">
+
+          <div class="apple-card">
+            <div class="card-heading">
+              <span class="step-pill">Pasul 1</span>
+              <div>
+                <h3>Alege fișierul pe care vrei să îl faci 4K</h3>
+                <p>Încarcă orice videoclip sau fotografie mai veche ori neclară.</p>
+              </div>
+            </div>
+
+            <div class="apple-dropzone large" id="upscaleDropZone">
+              <input type="file" id="upscaleFile" accept="video/*,image/*" class="sr-only" />
+              <input type="hidden" id="upscaleGallery" value="" />
+              <div id="upscaleEmpty" class="drop-empty">
+                <span class="drop-emoji">✨</span>
+                <div>
+                  <strong>Apasă pentru a alege un Video sau o Fotografie</strong>
+                  <p>MP4, MOV, PNG, JPG • Sunetul videoclipului se păstrează automat</p>
+                </div>
+              </div>
+              <div id="upscalePreviewBox" class="drop-preview hidden">
+                <div class="file-squircle">📁</div>
+                <div>
+                  <strong id="upscaleFileName">Fișier selectat</strong>
+                  <button type="button" id="btnRemoveUpscale" class="link-danger">Alege alt fișier</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="apple-card">
+            <div class="card-heading">
+              <span class="step-pill">Pasul 2</span>
+              <div>
+                <h3>Îmbunătățiri aplicate</h3>
+              </div>
+            </div>
+
+            <div class="ios-settings-group">
+              <div class="ios-row">
+                <div class="ios-row-copy">
+                  <strong>Reconstrucție detalii 4K</strong>
+                  <p>Curăță pixelarea și reconstruiește claritatea muchiilor și texturilor.</p>
+                </div>
+                <label class="ios-switch">
+                  <input type="checkbox" id="upNeural" checked />
+                  <span class="ios-slider"></span>
+                </label>
+              </div>
+
+              <div class="ios-row">
+                <div class="ios-row-copy">
+                  <strong>Clarificare naturală a fețelor</strong>
+                  <p>Reface claritatea ochilor și a feței fără efect artificial de ceară.</p>
+                </div>
+                <label class="ios-switch">
+                  <input type="checkbox" id="upFace" checked />
+                  <span class="ios-slider"></span>
+                </label>
+              </div>
+
+              <div class="ios-row">
+                <div class="ios-row-copy">
+                  <strong>Video comparativ „Înainte / După”</strong>
+                  <p>Creează și un clip împărțit în două ca să compari ușor diferența.</p>
+                </div>
+                <label class="ios-switch">
+                  <input type="checkbox" id="upCompare" checked />
+                  <span class="ios-slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="action-footer">
+            <button type="submit" class="apple-btn apple-btn-blue apple-btn-lg">
+              Îmbunătățește la Calitate 4K
+            </button>
+            <span class="footer-caption">Consumă sub 1 cent din creditul Google inclus</span>
+          </div>
+        </form>
+
+      </section>
+
+      <!-- =====================================================
+           SEPARATOR INTERACTIV SPLIT-VIEW (DRAG STÂNGA/DREAPTA)
+           ===================================================== -->
+      <div
+        id="splitDivider"
+        class="split-divider"
+        role="separator"
+        aria-orientation="vertical"
+        title="Trage stânga sau dreapta pentru a mări/micșora panourile (dublu-click pentru resetare)"
+      >
+        <div class="divider-grip">
+          <span></span><span></span><span></span>
+        </div>
+        <div id="splitRatioBubble" class="split-ratio-bubble hidden">44% • 56%</div>
+      </div>
+
+      <!-- =====================================================
+           PARTEA DREAPTĂ: ECRANUL 4K, PROGRESUL ȘI GALERIA
+           ===================================================== -->
+      <section id="paneRight" class="pane-right">
+
+        <!-- CARD DE PROGRES PE 4 PAȘI -->
+        <div id="progressCard" class="apple-card progress-sheet hidden">
+          <div class="progress-head">
+            <div class="progress-status">
+              <span class="apple-spinner"></span>
+              <div>
+                <h3 id="progressHeading">Se procesează în Google Cloud...</h3>
+                <p id="progressSubtext">Așteaptă câteva momente.</p>
+              </div>
+            </div>
+            <span id="progressTimer" class="mono-badge">0s</span>
+          </div>
+
+          <div class="steps-bar">
+            <div class="s-node active" id="pStep1"><span>1</span> Cloud GPU</div>
+            <div class="s-node" id="pStep2"><span>2</span> Creare AI</div>
+            <div class="s-node" id="pStep3"><span>3</span> Finisaj 4K</div>
+            <div class="s-node" id="pStep4"><span>4</span> Salvare</div>
+          </div>
+
+          <details class="log-disclosure">
+            <summary>Detalii tehnice live</summary>
+            <pre id="consoleLogs">Pregătit.</pre>
+          </details>
+        </div>
+
+        <!-- ECRANUL DE PREVIZUALIZARE MASTER -->
+        <div class="apple-card stage-sheet">
+          <div class="stage-top">
+            <div>
+              <span class="apple-kicker">PREVIZUALIZARE</span>
+              <h2 id="stageTitle">Rezultatul tău 4K va apărea aici</h2>
+            </div>
+          </div>
+
+          <div id="stageCanvas" class="stage-canvas">
+            <div class="stage-empty">
+              <div class="empty-squircle">📸</div>
+              <h3>Pregătit pentru prima ta creație</h3>
+              <p>Alege un exemplu în stânga și apasă <strong>Creează</strong>. Poți trage de bara dintre panouri ca să îți aranjezi spațiul cum îți place.</p>
+            </div>
+          </div>
+
+          <div id="stageActionBar" class="stage-actions hidden">
+            <a id="btnDownloadStage" href="#" download class="apple-btn apple-btn-blue">
+              ⬇️ Descarcă la calitate maximă
+            </a>
+            <button type="button" id="btnAnimatePhoto" class="apple-btn apple-btn-tinted hidden">
+              🎬 Transformă poza în Video
+            </button>
+            <button type="button" id="btnToggleCompare" class="apple-btn apple-btn-tinted hidden">
+              🌓 Vezi Înainte / După
+            </button>
+            <button type="button" id="btnEnhanceAgain" class="apple-btn apple-btn-tinted">
+              ✨ Mărește claritatea la 4K
+            </button>
+          </div>
+
+          <div id="stageInfoPills" class="meta-pills hidden"></div>
+        </div>
+
+        <!-- GALERIA LOCALĂ -->
+        <div class="apple-card gallery-sheet">
+          <div class="gallery-header">
+            <div>
+              <h3>Galeria ta</h3>
+              <p>Salvată automat pe Mac-ul tău</p>
+            </div>
+            <div class="apple-segmented compact" id="galleryFilterSeg">
+              <button type="button" class="seg-item active" data-filter="all">Toate</button>
+              <button type="button" class="seg-item" data-filter="image">Fotografii</button>
+              <button type="button" class="seg-item" data-filter="video">Video</button>
+            </div>
+          </div>
+
+          <div id="galleryGrid" class="gallery-grid"></div>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =====================================================
+       FEREASTRĂ APPLE DE CONECTARE CONT GOOGLE (2 PAȘI CLARI)
+       ===================================================== -->
+  <div id="oauthModal" class="apple-modal-backdrop hidden">
+    <div class="apple-modal">
+      <div class="modal-header">
+        <div>
+          <span class="apple-kicker">CONECTARE SECURIZATĂ GOOGLE</span>
+          <h3>Conectează Google Colab din planul tău Gemini</h3>
+        </div>
+        <button type="button" id="btnCloseOauth" class="apple-close-circle">✕</button>
+      </div>
+
+      <div class="modal-content">
+        <div class="oauth-step-box">
+          <div class="step-num">1</div>
+          <div>
+            <strong>Deschide pagina oficială de autentificare Google</strong>
+            <p>Alege contul Google pe care ai abonamentul Gemini, apasă <em>Allow / Permite</em> și copiază codul afișat pe ecran.</p>
+            <a id="oauthGoogleLink" href="#" target="_blank" rel="noopener noreferrer" class="apple-btn apple-btn-blue apple-btn-sm mt-10">
+              Deschide Google Sign-In într-un tab nou ↗
+            </a>
+          </div>
+        </div>
+
+        <form id="formOauthCode" class="oauth-step-box">
+          <div class="step-num">2</div>
+          <div class="full-w">
+            <strong>Lipește mai jos codul primit de la Google</strong>
+            <p>Arată de obicei ca <code>4/0A...</code> (are un buton de Copy chiar lângă el pe pagina Google).</p>
+            <input
+              type="text"
+              id="oauthCodeInput"
+              class="mt-10"
+              placeholder="Lipește codul de autorizare aici..."
+              autocomplete="off"
+              required
+            />
+            <div id="oauthErrorMsg" class="error-inline hidden"></div>
+            <div class="modal-actions mt-12">
+              <button type="button" id="btnCancelOauth" class="apple-btn apple-btn-tinted">Anulează</button>
+              <button type="submit" id="btnSubmitOauthCode" class="apple-btn apple-btn-blue">
+                Finalizează Conectarea
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       FEREASTRĂ SETĂRI & CHEI OPȚIONALE
+       ===================================================== -->
+  <div id="settingsModal" class="apple-modal-backdrop hidden">
+    <div class="apple-modal">
+      <div class="modal-header">
+        <div>
+          <span class="apple-kicker">PREFERINȚE STUDIO</span>
+          <h3>Setări Cloud & Chei API Opționale</h3>
+        </div>
+        <button type="button" id="btnCloseSettings" class="apple-close-circle">✕</button>
+      </div>
+
+      <form id="formSettings" class="modal-content">
+        <div class="settings-group">
+          <h4>Contul Google Colab</h4>
+          <p class="muted-text">Alege ce placă video preferi în Google Cloud. Dacă e ocupată, aplicația comută singură pe varianta disponibilă.</p>
+          <select id="setPreferGpu" class="mt-8">
+            <option value="L4">NVIDIA L4 (24 GB • Mai rapidă, recomandată pentru 4K & Video)</option>
+            <option value="T4">NVIDIA T4 (15 GB • Economică, consumă jumătate din unități)</option>
+          </select>
+
+          <div class="row-buttons mt-12">
+            <button type="button" id="btnTestModal" class="apple-btn apple-btn-tinted apple-btn-sm">
+              ⚡ Test placă video (5 sec)
+            </button>
+            <button type="button" id="btnStopModal" class="apple-btn apple-btn-tinted apple-btn-sm">
+              🛡️ Oprește orice GPU activ
+            </button>
+            <button type="button" id="btnLogoutGoogle" class="apple-btn apple-btn-danger apple-btn-sm">
+              Schimbă / Deconectează contul Google
+            </button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <h4>Chei API Externe (Opțional)</h4>
+          <p class="muted-text">Completează doar dacă dorești să folosești și Gemini Imagen/Veo sau OpenAI GPT-Image.</p>
+
+          <div class="two-inputs mt-10">
+            <div>
+              <label class="field-label" for="setGeminiKey">Cheie Gemini API</label>
+              <input type="password" id="setGeminiKey" placeholder="AIza..." />
+            </div>
+            <div>
+              <label class="field-label" for="setOpenaiKey">Cheie OpenAI API</label>
+              <input type="password" id="setOpenaiKey" placeholder="sk-..." />
+            </div>
+          </div>
+
+          <details class="mt-10">
+            <summary class="small-link">Opțiuni avansate modele</summary>
+            <div class="two-inputs mt-10">
+              <div>
+                <label class="field-label" for="setHfToken">Token HuggingFace (opțional)</label>
+                <input type="password" id="setHfToken" placeholder="hf_..." />
+              </div>
+              <div>
+                <label class="field-label" for="setOpenaiModel">Model Foto OpenAI</label>
+                <input type="text" id="setOpenaiModel" value="gpt-image-1" />
+              </div>
+              <div>
+                <label class="field-label" for="setGeminiVideoModel">Model Video Gemini</label>
+                <input type="text" id="setGeminiVideoModel" value="veo-2.0-generate-001" />
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="btnCancelSettings" class="apple-btn apple-btn-tinted">Închide</button>
+          <button type="submit" class="apple-btn apple-btn-blue">Salvează</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- NOTIFICARE APPLE PILL TOAST -->
+  <div id="toastBox" class="apple-toast hidden"></div>
+
+  <script src="/static/app.js?v=3"></script>
+</body>
+</html>
